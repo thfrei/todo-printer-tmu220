@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0">
+  <title>POS Printer Database</title>
+  <link href="POS%20Printer%20Database_files/icon.css" rel="stylesheet">
+  <link type="text/css" rel="stylesheet" href="POS%20Printer%20Database_files/main.min.css" media="screen,projection">
+
+  <script type="text/template" id="encoding-template-row">
+    <a class="collection-item blue-text" href="#encodings/<%= _.escape(id) %>"><%= _.escape(name) %></a>
+  </script>
+
+  <script type="text/template" id="encoding-template-detail">
+    <div class="right">
+      <a href="https://github.com/receipt-print-hq/escpos-printer-db/blob/master/data/encoding.yml" title="Suggest changes to <%= _.escape(name) %> on GitHub"><i class="material-icons blue-text text-darken-1">edit</i></a>
+    </div>
+    <h3>Encoding: <%= _.escape(name) %></h3>
+
+    <h4>Basic details</h4>
+
+    <table class="bordered">
+      <tr>
+        <th>Name</th>
+        <td><%= _.escape(name) %></td>
+      </tr>
+      <tr>
+        <th>Internal ID</th>
+        <td><%= _.escape(id) %></td>
+      </tr>
+      <tr>
+        <th>Python encode ID</th>
+        <td><%= _.isEmpty(python_encode) ? '&mdash;' : _.escape(python_encode) %></td>
+      </tr>
+      <tr>
+        <th>Iconv ID</th>
+        <td><%= _.isEmpty(iconv) ? '&mdash;' : _.escape(iconv) %></td>
+      </tr>
+    </table>
+
+    <% if(data !== null) { %>
+    <h4>Data</h4>
+
+    <table class="striped compact">
+      <thead>
+        <tr>
+          <th>&nbsp;</th>
+          <% hex_chars = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F']; _.each(hex_chars, function(i) { %>
+          <th><%= _.escape(i) %></th>
+          <% }); %>
+        </tr>
+      </thead>
+      <tbody>
+      <% for (i = 0; i < 8; i++) { %>
+      <tr>
+        <th><%= _.escape(hex_chars[i + 8]) %></th>
+        <% for (j = 0; j < 16; j++) { %>
+        <% if(data[i][j] === ' ') { %>
+        <td>&nbsp;</td>
+        <% } else {%>
+        <td title="<%= _.escape(name) %> 0x<%= _.escape(hex_chars[i + 8]) %><%= _.escape(hex_chars[j]) %>: <%= _.escape(data[i][j]) %>"><%= _.escape(data[i][j]) %></td>
+        <% } %>
+        <% } %>
+      </tr>
+      <% } %>
+      </tbody>
+    </table>
+    <% } %>
+
+    <h4>Used in profiles</h4>
+
+    <div class="collection">
+      <% _.each(profiles, function(profile) { %>
+        <a class="collection-item blue-text" href="#profiles/<%= _.escape(profile.id) %>"><%= _.escape(profile.name) %></a>
+      <% }); %>
+    </div>
+  </script>
+
+  <script type="text/template" id="vendor-template-row">
+    <a class="collection-item blue-text" href="#vendors/<%= _.escape(id) %>"><%= _.escape(name) %></a>
+  </script>
+
+  <script type="text/template" id="vendor-template-detail">
+    <h3>Vendor: <%= _.escape(name) %></h3>
+
+    <div class="collection">
+      <% _.each(profiles, function(profile) { %>
+        <a class="collection-item blue-text" href="#profiles/<%= _.escape(profile.id) %>"><%= _.escape(profile.name) %></a>
+      <% }); %>
+    </div>
+  </script>
+
+  <script type="text/template" id="profile-template-row">
+    <a class="collection-item blue-text" href="#profiles/<%= _.escape(id) %>"><%= _.escape(name) %></a>
+  </script>
+
+  <script type="text/template" id="profile-template-detail">
+    <div class="right">
+      <a href="https://github.com/receipt-print-hq/escpos-printer-db/blob/master/data/profile/<%= _.escape(id) %>.yml" title="Suggest changes to <%= _.escape(name) %> on GitHub"><i class="material-icons blue-text text-darken-1">edit</i></a>
+    </div>
+    <h3><%= _.escape(name) %></h3>
+
+    <%= _.escape(notes) %>
+
+    <h4>Basic information</h4>
+
+    <table class="bordered">
+      <tr>
+        <th>Name</th>
+        <td><%= _.escape(name) %></td>
+      </tr>
+      <tr>
+        <th>Vendor</th>
+        <td><a href="#vendors/<%= _.escape(vendor_name_to_id(vendor)) %>"><%= _.escape(vendor) %></a></td>
+      </tr>
+      <tr>
+        <th>Media width (mm)</th>
+        <td><%= _.escape(media.width.mm) %></td>
+      </tr>
+      <tr>
+        <th>Media width (pixels)</th>
+        <td><%= _.escape(media.width.pixels) %></td>
+      </tr>
+    </table>
+
+    <h4>Fonts</h4>
+
+    <table class="bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Columns</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% _.each(fonts, function(font) { %>
+        <tr>
+          <td><%= _.escape(font.key) %></td>
+          <td><%= _.escape(font.val.name) %></td>
+          <td><%= _.escape(font.val.columns) %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+
+    <h4>Colors</h4>
+    <table class="bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% _.each(colors, function(color) { %>
+        <tr>
+          <td><%= _.escape(color.key) %></td>
+          <td><%= _.escape(color.val) %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+
+    <h4>Feature support</h4>
+
+    <table class="bordered">
+      <% _.each(features, function(feature) { %>
+      <tr>
+        <th><%= _.escape(feature.key) %></th>
+        <td>
+          <% if (feature.val) { %>
+          <i class="material-icons green-text text-darken-1">check</i>
+          <% } else { %>
+          <i class="material-icons red-text text-darken-1">clear</i>
+          <% } %>
+        </td>
+      </tr>
+      <% }); %>
+    </table>
+
+    <h4>Text code pages</h4>
+
+    <table class="bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Encoding</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% _.each(codePages, function(codePage) { %>
+        <tr>
+          <td><%= _.escape(codePage.key) %></td>
+          <td>
+            <% if (codePage.val !== 'Unknown') { %>
+              <a class="collection-item blue-text" href="#encodings/<%= _.escape(codePage.val) %>"><%= _.escape(codePage.val) %></a>
+            <% } else { %>
+              Unknown
+            <% } %>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </script>
+<style type="text/css">@media print {
+        .TridactylStatusIndicator {
+            display: none !important;
+        }
+    }</style></head>
+
+<body>
+  <nav class="blue lighten-1" role="navigation">
+    <div class="nav-wrapper container"><a id="logo-container" href="#" class="brand-logo"><i class="material-icons">folder</i></a>
+      <ul class="right hide-on-med-and-down">
+        <li><a href="#">Home</a></li>
+      </ul>
+
+      <ul id="nav-mobile" class="side-nav" style="transform: translateX(-100%);">
+        <li><a href="#">Home</a></li>
+        <li><a href="#profiles">Printer profiles</a></li>
+        <li><a href="#encodings">Text encodings</a></li>
+        <li><a href="#vendors">Printer vendors</a></li>
+      </ul>
+      <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="material-icons">menu</i></a>
+    </div>
+  </nav>
+  <div id="page-default" class="hide">
+    <!-- Appears during loading -->
+  </div>
+  <div id="page-overview" class="hide">
+    <div class="section no-pad-bot" id="index-banner">
+      <div class="container">
+        <br><br>
+        <h1 class="header center blue-text">POS Printer Database</h1>
+        <div class="row center">
+          <h5 class="header col s12 light">This is a community-maintained database of POS printer capabilities, for producing interoperable software.</h5>
+        </div>
+        <div class="row center">
+          <a href="#profiles" id="download-button" class="btn-large waves-effect waves-light blue">Browse Printers</a>
+        </div>
+        <br><br>
+
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="section">
+        <!--   Icon Section   -->
+        <div class="row">
+          <div class="col s12 m4">
+            <div class="icon-block">
+              <h2 class="center blue-text"><i class="material-icons">language</i></h2>
+              <h5 class="center">Localised</h5>
+
+              <p class="light">POS printers use legacy code pages, but data is usually found in a modern encoding like UTF-8.</p>
+              <p class="light">This database allows developers to handle this conversion gracefully, to get printers speaking your language.</p>
+              <p class="center">
+                <a class="btn waves-effect waves-light blue" href="#encodings">Browse encodings</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="col s12 m4">
+            <div class="icon-block">
+              <h2 class="center blue-text"><i class="material-icons">code</i></h2>
+              <h5 class="center">Open source</h5>
+              <p class="light">This data was collected by the open source POS community, to help improve their own printing experience.</p>
+              <p class="light">By contributing to this database, you can improve software compatibility for the printers that you use.</p>
+              <p class="center">
+                <a class="btn waves-effect waves-light blue" href="https://github.com/receipt-print-hq/escpos-printer-db">Get involved</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="col s12 m4">
+            <div class="icon-block">
+              <h2 class="center blue-text"><i class="material-icons">business</i></h2>
+              <h5 class="center">Vendor independent</h5>
+
+              <p class="light">Some printers emulate a limited ESC/POS command set.</p>
+              <p class="light">By using this database, you can develop software that sends the right commands to ESC/POS printers from any vendor.</p>
+
+              <p class="center">
+                <a class="btn waves-effect waves-light blue" href="#vendors">Browse vendors</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <br><br>
+    </div>
+  </div>
+
+  <div id="page-profiles" class="container hide">
+    <div class="right">
+      <a href="https://github.com/receipt-print-hq/escpos-printer-db/blob/master/doc/add-your-printer.md" title="Add your printer"><i class="material-icons blue-text text-darken-1">add</i></a>
+    </div>
+    <h3>Printer profile list</h3>
+    <div class="collection" id="profile-list">
+    <a class="collection-item blue-text" href="#profiles/AF-240">AF-240 Customer Display</a>
+  
+    <a class="collection-item blue-text" href="#profiles/default">Default</a>
+  
+    <a class="collection-item blue-text" href="#profiles/NT-5890K">NT-5890K</a>
+  
+    <a class="collection-item blue-text" href="#profiles/OCD-100">OCD-100 Customer Display</a>
+  
+    <a class="collection-item blue-text" href="#profiles/OCD-300">OCD-300 Customer Display</a>
+  
+    <a class="collection-item blue-text" href="#profiles/P822D">P822D</a>
+  
+    <a class="collection-item blue-text" href="#profiles/POS-5890">POS5890 Series</a>
+  
+    <a class="collection-item blue-text" href="#profiles/simple">Simple</a>
+  
+    <a class="collection-item blue-text" href="#profiles/SP2000">SP2000 Series</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TEP-200M">TEP200M Series</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TM-P80">TM-P80</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TM-P80-42col">TM-P80 (42 column mode)</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TM-T88II">TM-T88II</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TM-T88III">TM-T88III</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TM-T88IV">TM-T88IV</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TM-T88IV-SA">TM-T88IV South Asia</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TM-U220">TM-U220</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TSP600">TSP600 Series</a>
+  
+    <a class="collection-item blue-text" href="#profiles/TUP500">TUP500 Series</a>
+  </div>
+  </div>
+
+  <div id="page-profile" class="container hide">
+    <div id="profileTemplateDetail">
+    <div class="right">
+      <a href="https://github.com/receipt-print-hq/escpos-printer-db/blob/master/data/profile/TM-U220.yml" title="Suggest changes to TM-U220 on GitHub"><i class="material-icons blue-text text-darken-1">edit</i></a>
+    </div>
+    <h3>TM-U220</h3>
+
+    Two-color impact printer with 80mm output
+
+    <h4>Basic information</h4>
+
+    <table class="bordered">
+      <tbody><tr>
+        <th>Name</th>
+        <td>TM-U220</td>
+      </tr>
+      <tr>
+        <th>Vendor</th>
+        <td><a href="#vendors/Epson">Epson</a></td>
+      </tr>
+      <tr>
+        <th>Media width (mm)</th>
+        <td>80</td>
+      </tr>
+      <tr>
+        <th>Media width (pixels)</th>
+        <td>Unknown</td>
+      </tr>
+    </tbody></table>
+
+    <h4>Fonts</h4>
+
+    <table class="bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Columns</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>0</td>
+          <td>Font A</td>
+          <td>42</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>Font B</td>
+          <td>56</td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    <h4>Colors</h4>
+    <table class="bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>0</td>
+          <td>black</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>alternate</td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    <h4>Feature support</h4>
+
+    <table class="bordered">
+      
+      <tbody><tr>
+        <th>barcodeA</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>barcodeB</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>bitImageColumn</th>
+        <td>
+          
+          <i class="material-icons green-text text-darken-1">check</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>bitImageRaster</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>graphics</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>highDensity</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>paperFullCut</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>paperPartCut</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>pdf417Code</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>pulseBel</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>pulseStandard</th>
+        <td>
+          
+          <i class="material-icons green-text text-darken-1">check</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>qrCode</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <th>starCommands</th>
+        <td>
+          
+          <i class="material-icons red-text text-darken-1">clear</i>
+          
+        </td>
+      </tr>
+      
+    </tbody></table>
+
+    <h4>Text code pages</h4>
+
+    <table class="bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Encoding</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>0</td>
+          <td>
+            
+              <a class="collection-item blue-text" href="#encodings/CP437">CP437</a>
+            
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+  <div id="page-vendors" class="container hide">
+    <h3>Printer vendor list</h3>
+    <div class="collection" id="vendor-list"></div>
+  </div>
+
+  <div id="page-vendor" class="container hide">
+    <div id="vendorTemplateDetail"></div>
+  </div>
+
+  <div id="page-encodings" class="container hide">
+    <h3>Text encoding list</h3>
+    <div class="collection" id="encoding-list"></div>
+  </div>
+
+  <div id="page-encoding" class="container">
+     <div id="encodingTemplateDetail">
+    <div class="right">
+      <a href="https://github.com/receipt-print-hq/escpos-printer-db/blob/master/data/encoding.yml" title="Suggest changes to CP437 on GitHub"><i class="material-icons blue-text text-darken-1">edit</i></a>
+    </div>
+    <h3>Encoding: CP437</h3>
+
+    <h4>Basic details</h4>
+
+    <table class="bordered">
+      <tbody><tr>
+        <th>Name</th>
+        <td>CP437</td>
+      </tr>
+      <tr>
+        <th>Internal ID</th>
+        <td>CP437</td>
+      </tr>
+      <tr>
+        <th>Python encode ID</th>
+        <td>cp437</td>
+      </tr>
+      <tr>
+        <th>Iconv ID</th>
+        <td>CP437</td>
+      </tr>
+    </tbody></table>
+
+    
+    <h4>Data</h4>
+
+    <table class="striped compact">
+      <thead>
+        <tr>
+          <th>&nbsp;</th>
+          
+          <th>0</th>
+          
+          <th>1</th>
+          
+          <th>2</th>
+          
+          <th>3</th>
+          
+          <th>4</th>
+          
+          <th>5</th>
+          
+          <th>6</th>
+          
+          <th>7</th>
+          
+          <th>8</th>
+          
+          <th>9</th>
+          
+          <th>A</th>
+          
+          <th>B</th>
+          
+          <th>C</th>
+          
+          <th>D</th>
+          
+          <th>E</th>
+          
+          <th>F</th>
+          
+        </tr>
+      </thead>
+      <tbody>
+      
+      <tr>
+        <th>8</th>
+        
+        
+        <td title="CP437 0x80: Ç">Ç</td>
+        
+        
+        
+        <td title="CP437 0x81: ü">ü</td>
+        
+        
+        
+        <td title="CP437 0x82: é">é</td>
+        
+        
+        
+        <td title="CP437 0x83: â">â</td>
+        
+        
+        
+        <td title="CP437 0x84: ä">ä</td>
+        
+        
+        
+        <td title="CP437 0x85: à">à</td>
+        
+        
+        
+        <td title="CP437 0x86: å">å</td>
+        
+        
+        
+        <td title="CP437 0x87: ç">ç</td>
+        
+        
+        
+        <td title="CP437 0x88: ê">ê</td>
+        
+        
+        
+        <td title="CP437 0x89: ë">ë</td>
+        
+        
+        
+        <td title="CP437 0x8A: è">è</td>
+        
+        
+        
+        <td title="CP437 0x8B: ï">ï</td>
+        
+        
+        
+        <td title="CP437 0x8C: î">î</td>
+        
+        
+        
+        <td title="CP437 0x8D: ì">ì</td>
+        
+        
+        
+        <td title="CP437 0x8E: Ä">Ä</td>
+        
+        
+        
+        <td title="CP437 0x8F: Å">Å</td>
+        
+        
+      </tr>
+      
+      <tr>
+        <th>9</th>
+        
+        
+        <td title="CP437 0x90: É">É</td>
+        
+        
+        
+        <td title="CP437 0x91: æ">æ</td>
+        
+        
+        
+        <td title="CP437 0x92: Æ">Æ</td>
+        
+        
+        
+        <td title="CP437 0x93: ô">ô</td>
+        
+        
+        
+        <td title="CP437 0x94: ö">ö</td>
+        
+        
+        
+        <td title="CP437 0x95: ò">ò</td>
+        
+        
+        
+        <td title="CP437 0x96: û">û</td>
+        
+        
+        
+        <td title="CP437 0x97: ù">ù</td>
+        
+        
+        
+        <td title="CP437 0x98: ÿ">ÿ</td>
+        
+        
+        
+        <td title="CP437 0x99: Ö">Ö</td>
+        
+        
+        
+        <td title="CP437 0x9A: Ü">Ü</td>
+        
+        
+        
+        <td title="CP437 0x9B: ¢">¢</td>
+        
+        
+        
+        <td title="CP437 0x9C: £">£</td>
+        
+        
+        
+        <td title="CP437 0x9D: ¥">¥</td>
+        
+        
+        
+        <td title="CP437 0x9E: ₧">₧</td>
+        
+        
+        
+        <td title="CP437 0x9F: ƒ">ƒ</td>
+        
+        
+      </tr>
+      
+      <tr>
+        <th>A</th>
+        
+        
+        <td title="CP437 0xA0: á">á</td>
+        
+        
+        
+        <td title="CP437 0xA1: í">í</td>
+        
+        
+        
+        <td title="CP437 0xA2: ó">ó</td>
+        
+        
+        
+        <td title="CP437 0xA3: ú">ú</td>
+        
+        
+        
+        <td title="CP437 0xA4: ñ">ñ</td>
+        
+        
+        
+        <td title="CP437 0xA5: Ñ">Ñ</td>
+        
+        
+        
+        <td title="CP437 0xA6: ª">ª</td>
+        
+        
+        
+        <td title="CP437 0xA7: º">º</td>
+        
+        
+        
+        <td title="CP437 0xA8: ¿">¿</td>
+        
+        
+        
+        <td title="CP437 0xA9: ⌐">⌐</td>
+        
+        
+        
+        <td title="CP437 0xAA: ¬">¬</td>
+        
+        
+        
+        <td title="CP437 0xAB: ½">½</td>
+        
+        
+        
+        <td title="CP437 0xAC: ¼">¼</td>
+        
+        
+        
+        <td title="CP437 0xAD: ¡">¡</td>
+        
+        
+        
+        <td title="CP437 0xAE: «">«</td>
+        
+        
+        
+        <td title="CP437 0xAF: »">»</td>
+        
+        
+      </tr>
+      
+      <tr>
+        <th>B</th>
+        
+        
+        <td title="CP437 0xB0: ░">░</td>
+        
+        
+        
+        <td title="CP437 0xB1: ▒">▒</td>
+        
+        
+        
+        <td title="CP437 0xB2: ▓">▓</td>
+        
+        
+        
+        <td title="CP437 0xB3: │">│</td>
+        
+        
+        
+        <td title="CP437 0xB4: ┤">┤</td>
+        
+        
+        
+        <td title="CP437 0xB5: ╡">╡</td>
+        
+        
+        
+        <td title="CP437 0xB6: ╢">╢</td>
+        
+        
+        
+        <td title="CP437 0xB7: ╖">╖</td>
+        
+        
+        
+        <td title="CP437 0xB8: ╕">╕</td>
+        
+        
+        
+        <td title="CP437 0xB9: ╣">╣</td>
+        
+        
+        
+        <td title="CP437 0xBA: ║">║</td>
+        
+        
+        
+        <td title="CP437 0xBB: ╗">╗</td>
+        
+        
+        
+        <td title="CP437 0xBC: ╝">╝</td>
+        
+        
+        
+        <td title="CP437 0xBD: ╜">╜</td>
+        
+        
+        
+        <td title="CP437 0xBE: ╛">╛</td>
+        
+        
+        
+        <td title="CP437 0xBF: ┐">┐</td>
+        
+        
+      </tr>
+      
+      <tr>
+        <th>C</th>
+        
+        
+        <td title="CP437 0xC0: └">└</td>
+        
+        
+        
+        <td title="CP437 0xC1: ┴">┴</td>
+        
+        
+        
+        <td title="CP437 0xC2: ┬">┬</td>
+        
+        
+        
+        <td title="CP437 0xC3: ├">├</td>
+        
+        
+        
+        <td title="CP437 0xC4: ─">─</td>
+        
+        
+        
+        <td title="CP437 0xC5: ┼">┼</td>
+        
+        
+        
+        <td title="CP437 0xC6: ╞">╞</td>
+        
+        
+        
+        <td title="CP437 0xC7: ╟">╟</td>
+        
+        
+        
+        <td title="CP437 0xC8: ╚">╚</td>
+        
+        
+        
+        <td title="CP437 0xC9: ╔">╔</td>
+        
+        
+        
+        <td title="CP437 0xCA: ╩">╩</td>
+        
+        
+        
+        <td title="CP437 0xCB: ╦">╦</td>
+        
+        
+        
+        <td title="CP437 0xCC: ╠">╠</td>
+        
+        
+        
+        <td title="CP437 0xCD: ═">═</td>
+        
+        
+        
+        <td title="CP437 0xCE: ╬">╬</td>
+        
+        
+        
+        <td title="CP437 0xCF: ╧">╧</td>
+        
+        
+      </tr>
+      
+      <tr>
+        <th>D</th>
+        
+        
+        <td title="CP437 0xD0: ╨">╨</td>
+        
+        
+        
+        <td title="CP437 0xD1: ╤">╤</td>
+        
+        
+        
+        <td title="CP437 0xD2: ╥">╥</td>
+        
+        
+        
+        <td title="CP437 0xD3: ╙">╙</td>
+        
+        
+        
+        <td title="CP437 0xD4: ╘">╘</td>
+        
+        
+        
+        <td title="CP437 0xD5: ╒">╒</td>
+        
+        
+        
+        <td title="CP437 0xD6: ╓">╓</td>
+        
+        
+        
+        <td title="CP437 0xD7: ╫">╫</td>
+        
+        
+        
+        <td title="CP437 0xD8: ╪">╪</td>
+        
+        
+        
+        <td title="CP437 0xD9: ┘">┘</td>
+        
+        
+        
+        <td title="CP437 0xDA: ┌">┌</td>
+        
+        
+        
+        <td title="CP437 0xDB: █">█</td>
+        
+        
+        
+        <td title="CP437 0xDC: ▄">▄</td>
+        
+        
+        
+        <td title="CP437 0xDD: ▌">▌</td>
+        
+        
+        
+        <td title="CP437 0xDE: ▐">▐</td>
+        
+        
+        
+        <td title="CP437 0xDF: ▀">▀</td>
+        
+        
+      </tr>
+      
+      <tr>
+        <th>E</th>
+        
+        
+        <td title="CP437 0xE0: α">α</td>
+        
+        
+        
+        <td title="CP437 0xE1: ß">ß</td>
+        
+        
+        
+        <td title="CP437 0xE2: Γ">Γ</td>
+        
+        
+        
+        <td title="CP437 0xE3: π">π</td>
+        
+        
+        
+        <td title="CP437 0xE4: Σ">Σ</td>
+        
+        
+        
+        <td title="CP437 0xE5: σ">σ</td>
+        
+        
+        
+        <td title="CP437 0xE6: µ">µ</td>
+        
+        
+        
+        <td title="CP437 0xE7: τ">τ</td>
+        
+        
+        
+        <td title="CP437 0xE8: Φ">Φ</td>
+        
+        
+        
+        <td title="CP437 0xE9: Θ">Θ</td>
+        
+        
+        
+        <td title="CP437 0xEA: Ω">Ω</td>
+        
+        
+        
+        <td title="CP437 0xEB: δ">δ</td>
+        
+        
+        
+        <td title="CP437 0xEC: ∞">∞</td>
+        
+        
+        
+        <td title="CP437 0xED: φ">φ</td>
+        
+        
+        
+        <td title="CP437 0xEE: ε">ε</td>
+        
+        
+        
+        <td title="CP437 0xEF: ∩">∩</td>
+        
+        
+      </tr>
+      
+      <tr>
+        <th>F</th>
+        
+        
+        <td title="CP437 0xF0: ≡">≡</td>
+        
+        
+        
+        <td title="CP437 0xF1: ±">±</td>
+        
+        
+        
+        <td title="CP437 0xF2: ≥">≥</td>
+        
+        
+        
+        <td title="CP437 0xF3: ≤">≤</td>
+        
+        
+        
+        <td title="CP437 0xF4: ⌠">⌠</td>
+        
+        
+        
+        <td title="CP437 0xF5: ⌡">⌡</td>
+        
+        
+        
+        <td title="CP437 0xF6: ÷">÷</td>
+        
+        
+        
+        <td title="CP437 0xF7: ≈">≈</td>
+        
+        
+        
+        <td title="CP437 0xF8: °">°</td>
+        
+        
+        
+        <td title="CP437 0xF9: ∙">∙</td>
+        
+        
+        
+        <td title="CP437 0xFA: ·">·</td>
+        
+        
+        
+        <td title="CP437 0xFB: √">√</td>
+        
+        
+        
+        <td title="CP437 0xFC: ⁿ">ⁿ</td>
+        
+        
+        
+        <td title="CP437 0xFD: ²">²</td>
+        
+        
+        
+        <td title="CP437 0xFE: ■">■</td>
+        
+        
+        
+        <td title="CP437 0xFF: &nbsp;">&nbsp;</td>
+        
+        
+      </tr>
+      
+      </tbody>
+    </table>
+    
+
+    <h4>Used in profiles</h4>
+
+    <div class="collection">
+      
+        <a class="collection-item blue-text" href="#profiles/default">Default</a>
+      
+        <a class="collection-item blue-text" href="#profiles/NT-5890K">NT-5890K</a>
+      
+        <a class="collection-item blue-text" href="#profiles/OCD-100">OCD-100 Customer Display</a>
+      
+        <a class="collection-item blue-text" href="#profiles/OCD-300">OCD-300 Customer Display</a>
+      
+        <a class="collection-item blue-text" href="#profiles/P822D">P822D</a>
+      
+        <a class="collection-item blue-text" href="#profiles/POS-5890">POS5890 Series</a>
+      
+        <a class="collection-item blue-text" href="#profiles/simple">Simple</a>
+      
+        <a class="collection-item blue-text" href="#profiles/SP2000">SP2000 Series</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TEP-200M">TEP200M Series</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TM-P80">TM-P80</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TM-P80-42col">TM-P80 (42 column mode)</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TM-T88II">TM-T88II</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TM-T88III">TM-T88III</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TM-T88IV">TM-T88IV</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TM-T88IV-SA">TM-T88IV South Asia</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TM-U220">TM-U220</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TSP600">TSP600 Series</a>
+      
+        <a class="collection-item blue-text" href="#profiles/TUP500">TUP500 Series</a>
+      
+    </div>
+  </div>
+  </div>
+
+  <div id="page-failed" class="container hide">
+    <br><br>
+    <h1 class="header center">Problem loading page :(</h1>
+    <div class="row center">
+      <h5 class="header col s12 light">There was an error fetching data for the page. Please try again.</h5>
+    </div>
+    <div class="row center">
+      <a href="javascript:location.reload();" id="download-button" class="btn-large waves-effect waves-light blue">Reload page</a>
+    </div>
+    <br><br>
+  </div>
+
+  <footer class="page-footer blue" id="page-footer">
+    <div class="container">
+      <div class="row">
+        <div class="col l6 s12">
+          <h5 class="white-text">About this database</h5>
+          <p class="grey-text text-lighten-4">This is a community-maintained database of POS printer capabilities, for producing interoperable software.</p>
+          <p class="grey-text text-lighten-4">This project aims to list 
+the features of every printer that supports the ESC/POS protocol, to 
+make it possible for open source generators, parsers and other utilities
+ to produce accurate output across all devices on the market.</p>
+        </div>
+        <div class="col l3 s12">
+          <h5 class="white-text">Get involved</h5>
+          <ul>
+            <li><a class="white-text" href="https://github.com/receipt-print-hq/escpos-printer-db">Project Home</a></li>
+            <li><a class="white-text" href="https://github.com/receipt-print-hq/escpos-printer-db/issues">Issue Tracker</a></li>
+            <li><a class="white-text" href="https://travis-ci.org/receipt-print-hq/escpos-printer-db">Build Status</a></li>
+          </ul>
+        </div>
+        <div class="col l3 s12">
+          <h5 class="white-text">Selected projects</h5>
+          <ul>
+            <li><a class="white-text" href="https://github.com/mike42/escpos-php">escpos-php</a></li>
+            <li><a class="white-text" href="https://github.com/receipt-print-hq/escpos-tools">escpos-tools</a></li>
+            <li><a class="white-text" href="https://github.com/python-escpos/python-escpos">python-escpos</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">
+      <div class="container">
+        This content is available under the <a class="blue-text text-lighten-3" href="https://github.com/receipt-print-hq/escpos-printer-db/blob/master/LICENSE.md">Creative Commons Attribution 4.0</a> license. No warranty is provided by any party, express
+        or implied.
+      </div>
+    </div>
+  </footer>
+
+  <script type="text/javascript" src="POS%20Printer%20Database_files/main.min.js"></script><span class="cleanslate TridactylStatusIndicator TridactylModenormal">normal</span>
+
+
+
+<div class="hiddendiv common"></div><div class="drag-target" data-sidenav="nav-mobile" style="left: 0px; touch-action: pan-y;"></div></body><iframe class="cleanslate hidden" src="POS%20Printer%20Database_files/commandline.htm" id="cmdline_iframe" loading="lazy" inert="" style="height: 0px !important;"></iframe></html>
