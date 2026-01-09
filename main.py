@@ -2,9 +2,19 @@ from escpos.printer import Network
 
 p = Network("192.168.1.191", profile="TM-U220") #Printer IP Address
 
-# Druckdichte erhöhen (0-8, wobei 8 am dunkelsten ist)
-# Dies hilft bei schwachem Druck
-# p.set(density=8)
+# --- Druckdichte auf das Maximum setzen ---
+# Der python-escpos Befehl `p.set(density=...)` ist eine Abstraktion und
+# funktioniert bei Nadeldruckern oft nicht wie erwartet.
+# Der eigentliche ESC/POS-Befehl für die höchste Dichte bei einem
+# Nadeldrucker wie dem TM-U220 ist das Aktivieren des "Double-Strike"-Modus.
+# Dabei wird jede Zeile zweimal gedruckt, was das Schriftbild kräftiger macht.
+#
+# Befehl: ESC G n
+# \x1b = ESC
+# \x47 = 'G'
+# \x01 = n=1 (Double-strike ON)
+# \x00 = n=0 (Double-strike OFF)
+p._raw(b'\x1b\x47\x01') # Double-strike Modus aktivieren
 
 # Text drucken
 # Farbauswahl (nur für zweifarbige Drucker)
@@ -119,4 +129,5 @@ p.text("\n\n\n\n")
 # p._raw(b'\x1D\x56\x00')  # PARTIAL CUT
 # p._raw(b'\x1D\x56\x01')  # FULL CUT
 # p._raw(b'\x1D\x56')  # FULL CUT
+# -- it looks like the printer is not able of FULL CUT!
 p._raw(b'\x1D\x56\x42\x00')
