@@ -4,7 +4,7 @@ p = Network("192.168.1.191", profile="TM-U220") #Printer IP Address
 
 # Druckdichte erhöhen (0-8, wobei 8 am dunkelsten ist)
 # Dies hilft bei schwachem Druck
-p.set(density=8, width=2, height=2)
+# p.set(density=8)
 
 # Text drucken
 # Farbauswahl (nur für zweifarbige Drucker)
@@ -37,15 +37,27 @@ p.set(align='left')
 # # Invers-Modus deaktivieren
 # p.set(invert=False)
 # Farbe zurück auf Schwarz setzen
-p._raw(b'\x1b\x72\x00')
-p.text("\n")
+p._raw(b'\x1b\x72\x00');
+p.text("\n");
 
-p.text("╔═════════╗\n")
-p.text("║  TODO   ║\n")
-p.text("╚═════════╝\n")
+# --- Box-Zeichnung mit korrekter Zeilenhöhe ---
+# --- Box-Zeichnung mit korrekter Zeilenhöhe ---
+# Um die Box-Zeichen korrekt zu verbinden, müssen wir den Zeilenabstand
+# an die Höhe der Zeichen anpassen. Ein Wert von 19 "dots" passt
+# für die Standard-Schriftgröße, um die Lücke zu entfernen.
+# ESC/POS Befehle:
+# \x1b\x33\x13 -> Setzt den Zeilenabstand auf 19 dots (hex 13 = dez 19)
+p._raw(b'\x1b\x33\x13') # Zeilenabstand auf 19 dots setzen
+p.text("╔═════════════╗\n")
+p.text("║  TODO  x13  ║\n")
+p.text("╚═════════════╝\n")
+p._raw(b'\x1b\x32')      # Zeilenabstand zurücksetzen
 
+p.text("\n");
+p.text("\n");
 p.text("════════════\n");
-p.text("TestPage:\n");
+# https://mike42.me/escpos-printer-db/#encodings/CP437
+p.text("TestPage für Charset CP437:\n");
 p.text("ÇüéâäàåçêëèïîìÄÅ\n");
 p.text("ÉæÆôöòûùÿÖÜ¢£¥₧ƒ\n");
 p.text("áíóúñÑªº¿⌐¬½¼¡«»\n");
@@ -58,7 +70,7 @@ p.text("≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ \n");
 
 p.text("\n\n");
 p.text("════════════\n");
-p.text("Row Test - MaxLength:\n");
+p.text("Row Test - MaxLength (33 chars):\n");
 p.text("0123456789012345678901234567890ab\n");
 p.text("\n\n");
 p.text("════════════\n");
@@ -72,6 +84,7 @@ p.text(":-)\n")
 p.set(align='left')
 # color to black
 p._raw(b'\x1b\x72\x00')
+
 # --- Beispiel für Überdrucken / Overprinting ---
 # Die Frage war: mit welchem zeichen kann ich den drucker "cursor" zurücknehmen,
 # oder eine neue zeile ohne feed machen, sodass ich dieselbe stelle zweimal bedrucke?
