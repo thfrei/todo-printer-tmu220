@@ -1,5 +1,5 @@
 from escpos.printer import Network
-
+# https://download4.epson.biz/sec_pubs/pos/reference_en/escpos/tmu220.html
 p = Network("192.168.1.191", profile="TM-U220") #Printer IP Address
 
 # --- Druckdichte auf das Maximum setzen ---
