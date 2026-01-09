@@ -21,9 +21,76 @@ p.text("hallo rot\n")
 
 # Zurück zu schwarz wechseln für nachfolgende Drucke
 p._raw(b'\x1b\x72\x00')
-p.text("\n\n\n\n")
-p.text("========= Partial cut =======")
-# Mehrere Zeilen Vorschub vor dem Schneiden
+# Smiley drucken
+# Die Zeichen :-) sind Teil des Standard-ASCII-Satzes, der in der
+# Codepage CP437 des Druckers TM-U220 enthalten ist, wie in der
+# 'POS Printer Database.htm' ersichtlich.
+p.set(align='center')
+p.text(":-)\n")
+p.set(align='left')
+
+# # Farbe auf Rot setzen
+# p._raw(b'\x1b\x72\x01')
+# # Invers-Modus aktivieren
+# p.set(invert=True)
+# p.text(" Markierter Text ")
+# # Invers-Modus deaktivieren
+# p.set(invert=False)
+# Farbe zurück auf Schwarz setzen
+p._raw(b'\x1b\x72\x00')
+p.text("\n")
+
+p.text("╔═════════╗\n")
+p.text("║  TODO   ║\n")
+p.text("╚═════════╝\n")
+
+p.text("════════════\n");
+p.text("TestPage:\n");
+p.text("ÇüéâäàåçêëèïîìÄÅ\n");
+p.text("ÉæÆôöòûùÿÖÜ¢£¥₧ƒ\n");
+p.text("áíóúñÑªº¿⌐¬½¼¡«»\n");
+p.text("░▒▓│┤╡╢╖╕╣║╗╝╜╛┐\n");
+p.text("└┴┬├─┼╞╟╚╔╩╦╠═╬╧\n");
+p.text("╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀\n");
+p.text("αßΓπΣσµτΦΘΩδ∞φε∩\n");
+p.text("≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ \n");
+
+
+p.text("\n\n");
+p.text("════════════\n");
+p.text("Row Test - MaxLength:\n");
+p.text("0123456789012345678901234567890ab\n");
+p.text("\n\n");
+p.text("════════════\n");
+p.text("Row Test - Double print:\n");
+p.text("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░\r");
+p.set(align='center')
+# color to red
+p._raw(b'\x1b\x72\x00')
+p._raw(b'\x1b\x72\x01')
+p.text(":-)\n")
+p.set(align='left')
+# color to black
+p._raw(b'\x1b\x72\x00')
+# --- Beispiel für Überdrucken / Overprinting ---
+# Die Frage war: mit welchem zeichen kann ich den drucker "cursor" zurücknehmen,
+# oder eine neue zeile ohne feed machen, sodass ich dieselbe stelle zweimal bedrucke?
+#
+# Antwort: Das Zeichen dafür ist der "Carriage Return" (Wagenrücklauf),
+# in Python als '\r' dargestellt. Er setzt den Cursor an den Anfang
+# der aktuellen Zeile, ohne das Papier vorzuschieben (im Gegensatz zu '\n',
+# was einen Zeilenvorschub bewirkt).
+
+# Beispiel 2: Text "unterstreichen" durch Überdrucken
+p.text("WICHTIG\r")
+p.text("=======\n")
+
+# Beispiel 3: Text "durchstreichen"
+p.text("Durchgestrichen\r")
+p.text("---------------\n")
+
+
+
 p.text("\n\n\n\n")
 
 # --- Papierschnitt ---
