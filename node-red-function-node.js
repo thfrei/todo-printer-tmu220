@@ -83,6 +83,32 @@ function getFormattedDateTime() {
     return formattedString;
 }
 
+/**
+ * Splits a string message into an array of substrings using a functional approach.
+ * The split occurs every 36 characters, or on every newline character ('\n').
+ *
+Output:
+[
+  "This is a long line that should be s",
+  "plit based on length.",
+  "And this is a new line.",
+  "This line is exactly 36 characters!"
+]
+ *
+ * @param {string} message The input string to split.
+ * @returns {string[]} An array of substrings.
+ */
+function splitMessageFunctional(message) {
+  return message.split('\n').flatMap(line => {
+    if (line.length === 0) return [line]; // Preserve empty lines from original message
+    
+    const chunks = [];
+    for (let i = 0; i < line.length; i += 36) {
+      chunks.push(line.substring(i, i + 36));
+    }
+    return chunks;
+  });
+}
 
 let payload;
 const setCp437Command = Buffer.from([0x1b, 0x74, 0x00]);
@@ -106,26 +132,29 @@ const setBoldOff = Buffer.from([0x1b, 0x45, 0]);
 
 function todo(message) {
 
-    
+    const messageArray = splitMessageFunctional(message);
+
+    let lines;
+    for (message of messageArray) {
+        lines = [...lines,
+        encodeCp437("│                                      │\r"),
+        setDoubleStrike,
+        encodeCp437(message + "\r"),
+        encodeCp437(message + "\r"),
+        setSingleStrike,
+        encodeCp437("\n"),]
+    }
 
     return Buffer.concat([
-        setDoubleWidth,
         setCp437Command,
         setBlackColor,
-        setAlignCenter,
         setAlignCenter,
         setLineHeightSingle,
         setSingleStrike,
         encodeCp437("┌──────────────────────────────────────┐\n"),
         encodeCp437("│                                      │\n"),
         encodeCp437("│                                      │\n"),
-        encodeCp437("│                                      │\r"),
-        setDoubleStrike,
-        setBlackColor,
-        encodeCp437(message + "\r"),
-        encodeCp437(message + "\r"),
-        setSingleStrike,
-        encodeCp437("\n"),
+        ...lines,
         encodeCp437("│                                      │\n"),
         encodeCp437("│                                      │\n"),
         encodeCp437("└──────────────────────────────────────┘\n"),
