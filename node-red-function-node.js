@@ -105,25 +105,30 @@ const setBoldOff = Buffer.from([0x1b, 0x45, 0]);
 
 
 function todo(message) {
+
+    
+
     return Buffer.concat([
+        setDoubleWidth,
         setCp437Command,
         setBlackColor,
         setAlignCenter,
         setAlignCenter,
         setLineHeightSingle,
         setSingleStrike,
-        encodeCp437("┌───────────────────────────────┐\n"),
-        encodeCp437("│                               │\n"),
-        encodeCp437("│                               │\n"),
-        encodeCp437("│                               │\r"),
+        encodeCp437("┌──────────────────────────────────────┐\n"),
+        encodeCp437("│                                      │\n"),
+        encodeCp437("│                                      │\n"),
+        encodeCp437("│                                      │\r"),
         setDoubleStrike,
         setBlackColor,
         encodeCp437(message + "\r"),
+        encodeCp437(message + "\r"),
         setSingleStrike,
         encodeCp437("\n"),
-        encodeCp437("│                               │\n"),
-        encodeCp437("│                               │\n"),
-        encodeCp437("└───────────────────────────────┘\n"),
+        encodeCp437("│                                      │\n"),
+        encodeCp437("│                                      │\n"),
+        encodeCp437("└──────────────────────────────────────┘\n"),
         setAlignRight,
         encodeCp437(getFormattedDateTime()),
         encodeCp437("\n\n\n\n"),
@@ -131,7 +136,8 @@ function todo(message) {
     ]);
 }
 
-payload = todo("call mister x: +41 123 45 67")
+const message = msg.payload
+payload = todo(message)
 
 msg.payload = payload;
 msg.type = "buffer"
